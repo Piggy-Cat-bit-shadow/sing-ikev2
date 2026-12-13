@@ -144,6 +144,10 @@ func (s *Server) Contains(address netip.Addr) bool {
 	return s.pool.contains(address)
 }
 
+func (s *Server) AuthenticatedUsername(sourceAddress netip.Addr) string {
+	return s.routes.lookup(sourceAddress).username
+}
+
 func (s *Server) ReadDataPackets(ctx context.Context) ([]*buf.Buffer, error) {
 	select {
 	case <-ctx.Done():
@@ -243,8 +247,9 @@ func (s *Server) WriteDataPacketBuffersByDestination(buffers []*buf.Buffer) ([]R
 }
 
 type serverRoute struct {
-	queue   OutboundQueue
-	session *peerSession
+	queue    OutboundQueue
+	session  *peerSession
+	username string
 }
 
 type serverRouteRegistry struct {

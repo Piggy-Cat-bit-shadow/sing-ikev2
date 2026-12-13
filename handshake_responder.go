@@ -74,6 +74,7 @@ const (
 
 type responderAuthorization struct {
 	identity       string
+	username       string
 	initialContact bool
 	requested      requestedConfiguration
 }
@@ -95,6 +96,7 @@ type responderHandshake struct {
 	eap                    *eapServer
 	masterSessionKey       []byte
 	identity               string
+	username               string
 	pendingHeader          ikeHeader
 }
 
@@ -200,6 +202,7 @@ func (h *responderHandshake) writeInitResponse(path ikePath) {
 func (h *responderHandshake) authorization() responderAuthorization {
 	return responderAuthorization{
 		identity:       h.identity,
+		username:       h.username,
 		initialContact: h.request.initialContact,
 		requested:      h.requested,
 	}
@@ -486,7 +489,7 @@ func (h *responderHandshake) receiveEAP(inbound ikeChannelInbound) error {
 	switch result.outcome {
 	case eapServerOutcomeAuthenticated:
 		h.masterSessionKey = bytes.Clone(h.eap.method.masterSessionKey())
-		h.identity = h.eap.method.authenticatedIdentity()
+		h.identity, h.username = h.eap.method.authenticatedIdentity()
 		closeEAPMethod(h.eap.method)
 		h.eap = nil
 		h.state = responderStateEAPAuthentication

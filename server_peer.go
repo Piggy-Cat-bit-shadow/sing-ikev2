@@ -296,7 +296,7 @@ func (p *serverPeer) establish(h *responderHandshake, authorization responderAut
 			s.options.OnRejectedPackets(rejected)
 		}
 	})
-	s.routes.register(p.addresses, serverRoute{queue: p.queue, session: session})
+	s.routes.register(p.addresses, serverRoute{queue: p.queue, session: session, username: authorization.username})
 	p.attach(session)
 	s.sessions.add(p.identity, p)
 	s.removeHalfOpen(p)
